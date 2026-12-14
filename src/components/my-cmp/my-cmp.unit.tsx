@@ -4,6 +4,7 @@ import './my-cmp';
 it('renders own content and slotted light DOM', async () => {
   const { root } = await render(<my-cmp>slotted</my-cmp>);
   console.log('outerHTML:', root.outerHTML);
-  expect(root.textContent).toContain('inner');
-  expect(root.textContent).toContain('slotted');
+  // Assert on the serialized DOM, not textContent: with light DOM patches,
+  // host.textContent intentionally returns only slotted text.
+  expect(root.outerHTML).toMatch(/<div>\s*inner\s*slotted\s*<\/div>/);
 });

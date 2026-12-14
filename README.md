@@ -30,8 +30,14 @@ FIX=min npx vitest run  # FAIL: lightDomPatches:false alone is not enough
 
 ## Expected
 
-`root.textContent` contains `inner` and `slotted`.
+The host's serialized DOM contains the rendered template with the slotted text, e.g. `<my-cmp class="hydrated"><div>inner slotted</div></my-cmp>` (modulo slot comment nodes / whitespace).
+
+Note: with light DOM patches enabled, `host.textContent` intentionally returns only the slotted text (`slotted`), as in a browser. The test therefore asserts on `outerHTML`, not `textContent`.
 
 ## Actual
 
 `outerHTML` is `<my-cmp class="hydrated"></my-cmp>`; both rendered and slotted content are missing.
+
+## Cause
+
+mock-doc's `appendChild` / `insertBefore` / `removeChild` mutate through the public `childNodes` getter. The light DOM patches replace that getter on non-shadow slot hosts with one returning a copy, so the renderer's insertions are lost. Fix: https://github.com/stenciljs/core/issues/7106
